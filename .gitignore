@@ -1,8 +1,16 @@
-# Jupyter checkpoints
+# Jupyter checkpoints and converted notebooks
 **/.ipynb_checkpoints/
+*.ipynb
+
+# Build outputs
+_build
 
 # pRT retrieval output
 tutorials/exoplanet_retrievals/retrievals/
 
 # pRT opacity data (large, downloaded separately)
 tutorials/exoplanet_retrievals/input_data/
+
+# Miscellaneous
+.DS_Store
+.idea/
