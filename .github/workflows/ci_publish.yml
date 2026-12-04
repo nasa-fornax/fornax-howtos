@@ -50,13 +50,17 @@ jobs:
       - name: Render notebooks and building HTMLs
         run: tox -e py313-buildhtml
 
-#      - name: Publish HTML when on main
-#        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-#        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
-#        with:
-#          github_token: ${{ secrets.GITHUB_TOKEN }}
-#          publish_dir: ./_build/html/
-#          commit_message: ${{ github.event.head_commit.message }}
+      - name: Upload artifacts when on main
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: './_build/html'
+
+      - name: Deploy to GitHub Pages when on main
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
 
   deploy_notebooks:
     if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && github.repository == 'nasa-fornax/fornax-howtos' }}
