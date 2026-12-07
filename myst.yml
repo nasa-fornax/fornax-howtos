@@ -31,6 +31,14 @@ site:
       url: /.
     - title: Documentation
       url: https://docs.fornax.sciencecloud.nasa.gov
+    - title: Archive Notebooks
+      children:
+        - title: IRSA
+          url: https://caltech-ipac.github.io/irsa-tutorials/
+        - title: MAST
+          url: https://spacetelescope.github.io/mast_notebooks/
+        - title: HEASARC
+          url: https://heasarc.github.io/heasarc-tutorials/
 
   options:
     favicon: _static/fornax_favicon.ico
