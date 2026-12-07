@@ -27,7 +27,7 @@ site:
   nav:
     - title: Science Showcase Notebooks
       url: https://nasa-fornax.github.io/fornax-demo-notebooks/
-    - title: Howto Notebooks
+    - title: How-to Notebooks
       url: /.
     - title: Documentation
       url: https://docs.fornax.sciencecloud.nasa.gov
