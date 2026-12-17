@@ -291,7 +291,9 @@ with fits.open(jwst_uri, fsspec_kwargs={"anon": True}) as hdul:
 
 The mosaic file is about 1.5 GB; reading only the part needed for the cutout transferred about 220 MB.
 
-_(Note: Roman data products can be streamed directly from the cloud using the [MastMission `get_product()` method](https://docs.astropy.org/projects/astroquery/en/latest/mast/mast_missions.html#reading-data-products). Currently (Dec 2026), using `get_product()` for other missions streams from MAST servers and will be downloaded to your Astropy cache. Support for cloud streaming of other missions is anticipated at a future point.)_
+:::{note}
+Roman data products can be streamed directly from the cloud using the [MastMission `get_product()` method](https://docs.astropy.org/projects/astroquery/en/latest/mast/mast_missions.html#reading-data-products). Currently (Dec 2026), using `get_product()` for other missions streams from MAST servers and will be downloaded to your Astropy cache. Support for cloud streaming of other missions is anticipated at a future point.
+:::
 
 The `FITSFixedWarning` messages above are expected and can be ignored: `astropy` is noting that it filled in some date and observatory-location keywords from related header values while reading the WCS.
 
