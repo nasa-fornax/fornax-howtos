@@ -61,7 +61,7 @@ Not all analysis software can read files directly from the cloud.
 
 ### Runtime
 
-As of 2026-12-01, this notebook takes ~1 minute to run to completion on Fornax using the 'Small' server with 8GB RAM/ 2 CPU.
+As of 2026-12-17, this notebook takes ~0.5-1 minute to run to completion on Fornax using the 'Small' server with 8GB RAM/ 2 CPU.
 This runtime is heavily dependent on archive servers which means runtime will vary for users.
 
 ## Imports
@@ -217,7 +217,7 @@ spherex_image, _ = reproject_interp((image_cutout.data, image_cutout.wcs), grid_
 
 # Display it with RA and Dec axes
 ax = plt.subplot(projection=grid_wcs)
-ax.imshow(spherex_image, origin="lower", cmap="gray",
+ax.imshow(spherex_image, origin="lower", cmap="magma",
           norm=simple_norm(spherex_image, stretch="asinh", percent=99.5))
 ax.set_title("SPHEREx detector 6 (about 4.4-5.0 µm) image of Cas A (IRSA)")
 ax.set_xlabel("RA")
@@ -270,7 +270,7 @@ jwst_products = jwst.get_product_list(jwst_datasets[:1])
 jwst_products = jwst.filter_products(jwst_products, file_suffix="_i2d", extension="fits")
 jwst_products = jwst_products[["f444w" in name for name in jwst_products["filename"]]]
 
-# Ask MAST for the S3 URI of that product instead of a download URL.
+# For reference, it is possible to get the S3 URI of this product from MAST.
 # get_cloud_uri_map returns a dictionary that maps each product's MAST URI to its S3 URI.
 jwst_uri_map = jwst.get_cloud_uri_map(jwst_products)
 jwst_uri = jwst_uri_map[jwst_products["uri"][0]]
@@ -279,10 +279,17 @@ print(jwst_uri)
 
 Next, open the mosaic directly from the cloud and cut out the region around Cas A.
 
+Here we pass the MAST URI column (stored in the products table column `uri`), not the S3 URI obtained from `get_cloud_uri_map()`.
+
 ```{code-cell} ipython3
-# Open the mosaic directly from S3 and cut out the region around Cas A from the SCI extension.
-# Passing .section instead of .data means only the part of the file needed for the cutout is requested.
-with fits.open(jwst_uri, fsspec_kwargs={"anon": True}) as hdul:
+# Open the mosaic directly from S3 using the astroquery.mast 
+# MastMissions get_product() method, 
+# and cut out the region around Cas A from the SCI extension. 
+# Here we specify lazy_load_hdus to be passed to astropy.io.fits.open 
+# (as this is a FITS file), which enables only loading HDUs when accessed, and 
+# passing .section instead of .data means only the part of the file needed 
+# for the cutout is requested.
+with jwst.get_product(jwst_products['uri'][0], lazy_load_hdus=True) as hdul:
     sci_hdu = hdul["SCI"]
     jwst_cutout = Cutout2D(
         sci_hdu.section, position=coord, size=cutout_size, wcs=WCS(sci_hdu.header)
@@ -303,7 +310,7 @@ jwst_image, _ = reproject_interp((jwst_cutout.data, jwst_cutout.wcs), grid_wcs,
 # Display it with RA and Dec axes; corners outside the mosaic are shown in black
 ax = plt.subplot(projection=grid_wcs)
 ax.set_facecolor("black")
-ax.imshow(jwst_image, origin="lower", cmap="gray",
+ax.imshow(jwst_image, origin="lower", cmap="viridis",
           norm=simple_norm(jwst_image, stretch="asinh", percent=99.5))
 ax.set_title("JWST NIRCam image of Cas A (MAST)")
 ax.set_xlabel("RA")
@@ -316,7 +323,7 @@ JWST's sharp infrared view traces the remnant's shell of gas and dust in fine de
 **Learn more:**
 
 -   [Accessing cloud-hosted data with astroquery](https://spacetelescope.github.io/mast_notebooks/notebooks/multi_mission/cloud_data_access/cloud_data_access.html): MAST's cloud tutorial, including TESS light curves with `lightkurve` and JWST spectra.
--   [`astroquery.mast` mission search documentation](https://astroquery.readthedocs.io/en/latest/mast/mast_missions.html): `MastMissions` searches, product lists, and `get_cloud_uri_map()`.
+-   [`astroquery.mast` mission search documentation](https://astroquery.readthedocs.io/en/latest/mast/mast_missions.html): `MastMissions` searches, product lists, `get_cloud_uri_map()`, and the new `get_product()` method to directly stream products without needing to get the URI map.
 -   To search across all MAST missions at once, use `Observations.query_criteria()` and convert the products with `Observations.get_cloud_uris()`; see the [`astroquery.mast` observation query documentation](https://astroquery.readthedocs.io/en/latest/mast/mast_obsquery.html).
 -   [STScI datasets on the AWS Open Data Registry](https://registry.opendata.aws/collab/stsci/).
 
@@ -414,7 +421,7 @@ For more about data access options on Fornax, including the mounted buckets, see
 ## About this Notebook
 
 -   **Authors:** Jessica Krick
--   **Updated:** 2026-12-01
+-   **Updated:** 2026-12-17
 -   **Contact:** For help with this notebook, please open a topic in the [Fornax Helpdesk](https://discourse.fornax.sciencecloud.nasa.gov/c/helpdesk).
 
 ### Acknowledgements
@@ -435,4 +442,3 @@ This work made use of:
 -   HEASARC astroquery data acquisition notebook: https://heasarc.github.io/heasarc-tutorials/tutorials/heasarc_service_skills/heasarc_data/astroquery-data-acquisition.html
 -   Astroquery: Ginsburg, Sipőcz, Brasseur et al. 2019, AJ, 157, 98 ([citation info](https://github.com/astropy/astroquery/blob/main/astroquery/CITATION))
 -   Astropy: Astropy Collaboration 2013, 2018, 2022
-
