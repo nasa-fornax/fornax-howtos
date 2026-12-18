@@ -217,7 +217,7 @@ spherex_image, _ = reproject_interp((image_cutout.data, image_cutout.wcs), grid_
 
 # Display it with RA and Dec axes
 ax = plt.subplot(projection=grid_wcs)
-ax.imshow(spherex_image, origin="lower", cmap="gray",
+ax.imshow(spherex_image, origin="lower", cmap="magma",
           norm=simple_norm(spherex_image, stretch="asinh", percent=99.5))
 ax.set_title("SPHEREx detector 6 (about 4.4-5.0 µm) image of Cas A (IRSA)")
 ax.set_xlabel("RA")
@@ -291,6 +291,10 @@ with fits.open(jwst_uri, fsspec_kwargs={"anon": True}) as hdul:
 
 The mosaic file is about 1.5 GB; reading only the part needed for the cutout transferred about 220 MB.
 
+:::{note}
+Roman data products can be streamed directly from the cloud using the [MastMission `get_product()` method](https://docs.astropy.org/projects/astroquery/en/latest/mast/mast_missions.html#reading-data-products). Currently (Dec 2026), using `get_product()` for other missions streams from MAST servers and will be downloaded to your Astropy cache. Support for cloud streaming of other missions is anticipated at a future point.
+:::
+
 The `FITSFixedWarning` messages above are expected and can be ignored: `astropy` is noting that it filled in some date and observatory-location keywords from related header values while reading the WCS.
 
 Finally, resample the cutout onto the shared grid and display it.
@@ -303,7 +307,7 @@ jwst_image, _ = reproject_interp((jwst_cutout.data, jwst_cutout.wcs), grid_wcs,
 # Display it with RA and Dec axes; corners outside the mosaic are shown in black
 ax = plt.subplot(projection=grid_wcs)
 ax.set_facecolor("black")
-ax.imshow(jwst_image, origin="lower", cmap="gray",
+ax.imshow(jwst_image, origin="lower", cmap="viridis",
           norm=simple_norm(jwst_image, stretch="asinh", percent=99.5))
 ax.set_title("JWST NIRCam image of Cas A (MAST)")
 ax.set_xlabel("RA")
@@ -316,7 +320,7 @@ JWST's sharp infrared view traces the remnant's shell of gas and dust in fine de
 **Learn more:**
 
 -   [Accessing cloud-hosted data with astroquery](https://spacetelescope.github.io/mast_notebooks/notebooks/multi_mission/cloud_data_access/cloud_data_access.html): MAST's cloud tutorial, including TESS light curves with `lightkurve` and JWST spectra.
--   [`astroquery.mast` mission search documentation](https://astroquery.readthedocs.io/en/latest/mast/mast_missions.html): `MastMissions` searches, product lists, and `get_cloud_uri_map()`.
+-   [`astroquery.mast` mission search documentation](https://astroquery.readthedocs.io/en/latest/mast/mast_missions.html): `MastMissions` searches, product lists, `get_cloud_uri_map()`, and the `get_product()` method (currently only supporting cloud streaming for Roman data).
 -   To search across all MAST missions at once, use `Observations.query_criteria()` and convert the products with `Observations.get_cloud_uris()`; see the [`astroquery.mast` observation query documentation](https://astroquery.readthedocs.io/en/latest/mast/mast_obsquery.html).
 -   [STScI datasets on the AWS Open Data Registry](https://registry.opendata.aws/collab/stsci/).
 
@@ -414,7 +418,7 @@ For more about data access options on Fornax, including the mounted buckets, see
 ## About this Notebook
 
 -   **Authors:** Jessica Krick
--   **Updated:** 2026-12-01
+-   **Updated:** 2026-12-17
 -   **Contact:** For help with this notebook, please open a topic in the [Fornax Helpdesk](https://discourse.fornax.sciencecloud.nasa.gov/c/helpdesk).
 
 ### Acknowledgements
@@ -435,4 +439,3 @@ This work made use of:
 -   HEASARC astroquery data acquisition notebook: https://heasarc.github.io/heasarc-tutorials/tutorials/heasarc_service_skills/heasarc_data/astroquery-data-acquisition.html
 -   Astroquery: Ginsburg, Sipőcz, Brasseur et al. 2019, AJ, 157, 98 ([citation info](https://github.com/astropy/astroquery/blob/main/astroquery/CITATION))
 -   Astropy: Astropy Collaboration 2013, 2018, 2022
-
